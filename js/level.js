@@ -184,30 +184,6 @@ class Level {
       return 'dead';
     }
 
-    // Moving Blotting Ink Spills
-    for (const sp of this.inkSpills) {
-      const sx = sp.x - camX;
-      const sy = sp.y - camY;
-      ctx.save();
-      ctx.fillStyle = '#0e0b14';
-      ctx.strokeStyle = '#ff4d2e';
-      ctx.lineWidth = 1.8;
-      ctx.shadowColor = '#ff4d2e';
-      ctx.shadowBlur = 8;
-      ctx.beginPath();
-      ctx.ellipse(sx + sp.w / 2, sy + sp.h / 2, sp.w / 2, sp.h / 2, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Blotting droplets
-      ctx.fillStyle = '#1c1528';
-      ctx.beginPath();
-      ctx.arc(sx + sp.w * 0.25, sy + sp.h * 0.4, 4, 0, Math.PI * 2);
-      ctx.arc(sx + sp.w * 0.72, sy + sp.h * 0.45, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
     // Spikes & Kill Zones
     const playerBox = { x: player.x + 3, y: player.y + 3, w: player.w - 6, h: player.h - 4 };
     for (const s of this.spikes) {
