@@ -8,6 +8,10 @@ export class UIManager {
     this.hudPyrometers = document.getElementById('hud-pyrometers');
     this.hudKilnPill = document.getElementById('hud-kiln-pill');
     this.hudKiln = document.getElementById('hud-kiln');
+    this.bat1Fill = document.getElementById('bat1-fill');
+    this.bat1Pct = document.getElementById('bat1-pct');
+    this.bat2Fill = document.getElementById('bat2-fill');
+    this.bat2Pct = document.getElementById('bat2-pct');
     this.hudTimer = document.getElementById('hud-timer');
     this.hudDash = document.getElementById('hud-dash');
     this.pyroFeedback = document.getElementById('pyro-feedback');
@@ -32,7 +36,7 @@ export class UIManager {
     this.hud.classList.toggle('hidden', name !== null);
   }
 
-  updateHUD(levelName, shardsCollected, totalShards, pyroAligned, totalPyro, kilnTemp, elapsed, dashCooldown) {
+  updateHUD(levelName, shardsCollected, totalShards, pyroAligned, totalPyro, kilnTemp, bat1, bat2, elapsed, dashCooldown) {
     this.hudLevel.textContent = levelName;
     this.hudShards.textContent = `${shardsCollected} / ${totalShards}`;
     this.hudPyrometers.textContent = `${pyroAligned} / ${totalPyro}`;
@@ -44,9 +48,21 @@ export class UIManager {
     } else {
       this.hudKilnPill.classList.add('hidden');
     }
+
+    const b1 = Math.round(bat1);
+    const b2 = Math.round(bat2);
+    this.bat1Fill.style.width = `${b1}%`;
+    this.bat1Pct.textContent = `${b1}%`;
+    this.bat1Fill.classList.toggle('low', b1 < 35);
+
+    this.bat2Fill.style.width = `${b2}%`;
+    this.bat2Pct.textContent = `${b2}%`;
+    this.bat2Fill.classList.toggle('low', b2 < 35);
+
     this.hudTimer.textContent = formatTime(elapsed);
-    this.hudDash.textContent = dashCooldown <= 0 ? 'READY' : `${dashCooldown.toFixed(1)}s`;
-    this.hudDash.classList.toggle('ready', dashCooldown <= 0);
+    const noEnergy = b1 <= 0 || b2 <= 0;
+    this.hudDash.textContent = noEnergy ? 'EMPTY' : dashCooldown <= 0 ? 'READY' : `${dashCooldown.toFixed(1)}s`;
+    this.hudDash.classList.toggle('ready', !noEnergy && dashCooldown <= 0);
   }
 
   showPyroFeedback(text, color = '#ff9f1c') {

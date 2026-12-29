@@ -106,6 +106,33 @@ body {
   background: rgba(120, 14, 8, 0.85);
 }
 
+.battery-gauge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+}
+
+.bat-bar {
+  width: 34px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bat-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ff6b35, #ffb703);
+  transition: width 0.08s linear;
+}
+
+.bat-fill.low {
+  background: #ff4d2e;
+}
+
 #pyro-feedback {
   position: absolute;
   top: 56px;

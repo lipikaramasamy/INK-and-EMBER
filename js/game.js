@@ -185,6 +185,8 @@ export class Game {
         pyroAligned,
         this.level.pyrometers.length,
         kilnTemp,
+        this.player.battery1,
+        this.player.battery2,
         this.totalElapsed,
         this.player.dashCooldown
       );

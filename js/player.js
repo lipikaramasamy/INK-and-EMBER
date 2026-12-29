@@ -23,10 +23,12 @@ export class Player {
     this.jumpBufferTimer = 0;
     this.airJumpsLeft = 1;
 
-    // Ink-Dash ability
+    // Ink-Dash ability & Dual Battery Energy
     this.dashTimer = 0;
     this.dashCooldown = 0;
     this.dashDir = 1;
+    this.battery1 = 100;
+    this.battery2 = 100;
 
     // Visuals
     this.scaleX = 1;
@@ -63,10 +65,18 @@ export class Player {
       this.coyoteTimer = Math.max(0, this.coyoteTimer - dt);
     }
 
-    // Dash trigger
-    if (input.dashPressed && this.dashCooldown <= 0 && this.dashTimer <= 0) {
+    // Dash trigger (prevented when either battery is empty)
+    if (
+      input.dashPressed &&
+      this.dashCooldown <= 0 &&
+      this.dashTimer <= 0 &&
+      this.battery1 > 0 &&
+      this.battery2 > 0
+    ) {
       this.dashTimer = 0.16;
       this.dashCooldown = 0.65;
+      this.battery1 = Math.max(0, this.battery1 - 35);
+      this.battery2 = Math.max(0, this.battery2 - 35);
       this.dashDir = input.left ? -1 : input.right ? 1 : this.facing;
       this.facing = this.dashDir;
       this.vx = this.dashDir * 640;
@@ -81,6 +91,9 @@ export class Player {
       this.dashTimer -= dt;
       this.vy = 0;
     } else {
+      // Passive battery recharge when not dashing
+      this.battery1 = Math.min(100, this.battery1 + 10 * dt);
+      this.battery2 = Math.min(100, this.battery2 + 10 * dt);
       // Horizontal movement
       const moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
       if (moveDir !== 0) {
