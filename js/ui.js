@@ -6,6 +6,8 @@ export class UIManager {
     this.hudLevel = document.getElementById('hud-level');
     this.hudShards = document.getElementById('hud-shards');
     this.hudPyrometers = document.getElementById('hud-pyrometers');
+    this.hudKilnPill = document.getElementById('hud-kiln-pill');
+    this.hudKiln = document.getElementById('hud-kiln');
     this.hudTimer = document.getElementById('hud-timer');
     this.hudDash = document.getElementById('hud-dash');
     this.pyroFeedback = document.getElementById('pyro-feedback');
@@ -30,10 +32,18 @@ export class UIManager {
     this.hud.classList.toggle('hidden', name !== null);
   }
 
-  updateHUD(levelName, shardsCollected, totalShards, pyroAligned, totalPyro, elapsed, dashCooldown) {
+  updateHUD(levelName, shardsCollected, totalShards, pyroAligned, totalPyro, kilnTemp, elapsed, dashCooldown) {
     this.hudLevel.textContent = levelName;
     this.hudShards.textContent = `${shardsCollected} / ${totalShards}`;
     this.hudPyrometers.textContent = `${pyroAligned} / ${totalPyro}`;
+    if (kilnTemp !== null) {
+      this.hudKilnPill.classList.remove('hidden', 'kiln-warn', 'kiln-danger');
+      this.hudKiln.textContent = `${Math.round(kilnTemp)}°C`;
+      if (kilnTemp >= 850) this.hudKilnPill.classList.add('kiln-danger');
+      else if (kilnTemp >= 650) this.hudKilnPill.classList.add('kiln-warn');
+    } else {
+      this.hudKilnPill.classList.add('hidden');
+    }
     this.hudTimer.textContent = formatTime(elapsed);
     this.hudDash.textContent = dashCooldown <= 0 ? 'READY' : `${dashCooldown.toFixed(1)}s`;
     this.hudDash.classList.toggle('ready', dashCooldown <= 0);

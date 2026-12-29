@@ -177,18 +177,26 @@ export class Game {
 
       const collectedHere = this.level.shards.filter((s) => s.collected).length;
       const pyroAligned = this.level.pyrometers.filter((p) => p.aligned).length;
+      const kilnTemp = this.level.kiln ? this.level.kiln.temp : null;
       this.ui.updateHUD(
         this.level.name,
         collectedHere,
         this.level.shards.length,
         pyroAligned,
         this.level.pyrometers.length,
+        kilnTemp,
         this.totalElapsed,
         this.player.dashCooldown
       );
 
       if (outcome === 'dead') {
         this.handlePlayerDeath();
+      } else if (outcome === 'melted') {
+        this.deaths++;
+        this.audio.hurt();
+        this.state = 'loss';
+        this.ui.setLossReason('The Fragile Core melted in the Kiln Zone!');
+        this.ui.showScreen('loss');
       } else if (outcome === 'win') {
         this.totalShardsCollected += collectedHere;
         this.audio.win();

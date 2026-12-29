@@ -55,4 +55,12 @@ export const TUTORIAL_LEVEL = {
     { x: 510, y: 430, targetIndex: 0, currentIndex: 2 },
     { x: 1320, y: 420, targetIndex: 2, currentIndex: 0 },
   ],
+  kiln: {
+    x: 1180,
+    y: 250,
+    w: 200,
+    h: 130,
+    startTemp: 340,
+    heatRate: 18,
+  },
 };

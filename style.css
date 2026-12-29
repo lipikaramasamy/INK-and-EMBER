@@ -97,6 +97,15 @@ body {
   color: var(--ember-glow);
 }
 
+.hud-pill.kiln-warn {
+  border-color: #ff9f1c;
+}
+
+.hud-pill.kiln-danger {
+  border-color: #ff4d2e;
+  background: rgba(120, 14, 8, 0.85);
+}
+
 #pyro-feedback {
   position: absolute;
   top: 56px;

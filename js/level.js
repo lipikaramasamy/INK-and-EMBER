@@ -133,6 +133,11 @@ export class Level {
     }));
 
     this.emberY = this.risingEmber ? this.risingEmber.startY : this.height + 200;
+    this.kiln = data.kiln ? {
+      ...data.kiln,
+      temp: data.kiln.startTemp ?? 340,
+      coreIntegrity: 100,
+    } : null;
   }
 
   resetDynamic() {
@@ -144,6 +149,10 @@ export class Level {
       p.solid = true;
     });
     this.emberY = this.risingEmber ? this.risingEmber.startY : this.height + 200;
+    if (this.kiln) {
+      this.kiln.temp = this.kiln.startTemp ?? 340;
+      this.kiln.coreIntegrity = 100;
+    }
   }
 
   update(dt, player, particles, audio, camera, input, camOffset, onPyroFeedback) {
@@ -221,11 +230,31 @@ export class Level {
           particles.emitCollect(py.x + py.w / 2, py.y - py.h / 2);
           audio.checkpoint();
           camera.shake(3, 0.12);
-          if (onPyroFeedback) onPyroFeedback(`Filament Aligned: ${col.name} ✓`, col.hex);
+          if (this.kiln) {
+            this.kiln.temp = Math.max(260, this.kiln.temp - 220);
+            this.kiln.coreIntegrity = Math.min(100, this.kiln.coreIntegrity + 25);
+          }
+          if (onPyroFeedback) onPyroFeedback(`Filament Aligned: ${col.name} ✓ (Kiln Cooled!)`, col.hex);
         } else {
           audio.collect();
+          if (this.kiln) {
+            this.kiln.temp = Math.max(260, this.kiln.temp - 110);
+          }
           if (onPyroFeedback) onPyroFeedback(`Filament: ${col.name} — Match target!`, col.hex);
         }
+      }
+    }
+
+    // Iterative Kiln Zone temperature & Fragile Core integrity
+    if (this.kiln) {
+      this.kiln.temp = Math.min(1100, this.kiln.temp + this.kiln.heatRate * dt);
+      if (this.kiln.temp >= 850) {
+        this.kiln.coreIntegrity = Math.max(0, this.kiln.coreIntegrity - 16 * dt);
+        if (this.kiln.coreIntegrity <= 0) {
+          return 'melted';
+        }
+      } else if (this.kiln.temp < 650 && this.kiln.coreIntegrity < 100) {
+        this.kiln.coreIntegrity = Math.min(100, this.kiln.coreIntegrity + 8 * dt);
       }
     }
 
@@ -238,6 +267,51 @@ export class Level {
   }
 
   draw(ctx, camX, camY, time) {
+    // Iterative Kiln Zone & Fragile Core
+    if (this.kiln) {
+      const kx = this.kiln.x - camX;
+      const ky = this.kiln.y - camY;
+      const isDanger = this.kiln.temp >= 850;
+      const isWarn = this.kiln.temp >= 650 && !isDanger;
+      const zoneColor = isDanger ? 'rgba(255, 77, 46, 0.22)' : isWarn ? 'rgba(255, 159, 28, 0.16)' : 'rgba(255, 107, 53, 0.10)';
+      const borderColor = isDanger ? '#ff4d2e' : isWarn ? '#ff9f1c' : '#ff6b35';
+
+      ctx.save();
+      ctx.fillStyle = zoneColor;
+      ctx.fillRect(kx, ky, this.kiln.w, this.kiln.h);
+      ctx.strokeStyle = borderColor;
+      ctx.setLineDash([8, 6]);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(kx, ky, this.kiln.w, this.kiln.h);
+      ctx.setLineDash([]);
+
+      // Fragile Core crystal
+      const cx = kx + this.kiln.w / 2;
+      const cy = ky + this.kiln.h / 2;
+      ctx.fillStyle = isDanger ? '#ff4d2e' : '#ffb703';
+      ctx.shadowColor = borderColor;
+      ctx.shadowBlur = isDanger ? 22 : 12;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 18);
+      ctx.lineTo(cx + 14, cy);
+      ctx.lineTo(cx, cy + 18);
+      ctx.lineTo(cx - 14, cy);
+      ctx.closePath();
+      ctx.fill();
+
+      // Temperature & Core Integrity readout
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#f4efe6';
+      ctx.font = 'bold 12px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        `KILN: ${Math.round(this.kiln.temp)}°C  |  CORE: ${Math.round(this.kiln.coreIntegrity)}%`,
+        cx,
+        ky - 8
+      );
+      ctx.restore();
+    }
+
     // Diegetic hints
     ctx.save();
     ctx.font = '600 13px Segoe UI, sans-serif';

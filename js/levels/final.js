@@ -63,4 +63,12 @@ export const FINAL_LEVEL = {
     { x: 240, y: 1410, targetIndex: 1, currentIndex: 3 },
     { x: 870, y: 1180, targetIndex: 3, currentIndex: 0 },
   ],
+  kiln: {
+    x: 780,
+    y: 1020,
+    w: 220,
+    h: 130,
+    startTemp: 420,
+    heatRate: 28,
+  },
 };
