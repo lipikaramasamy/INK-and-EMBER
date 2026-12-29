@@ -7,11 +7,11 @@ export const TUTORIAL_LEVEL = {
   spawn: { x: 80, y: 420 },
   portal: { x: 2060, y: 314 },
   hints: [
-    { x: 180, y: 370, text: 'Move: A / D or Arrow Keys' },
-    { x: 430, y: 330, text: 'Jump: Space / W / Up (Double Jump in mid-air!)' },
-    { x: 820, y: 290, text: 'Ink-Dash: Shift or K across wide gaps' },
-    { x: 1220, y: 340, text: 'Light Lanterns for Checkpoints' },
-    { x: 1620, y: 280, text: 'Avoid Ember Spikes & Collect Shards' },
+    { x: 180, y: 370, text: '1. Move: A / D or Arrows • Jump: Space / W' },
+    { x: 510, y: 310, text: '2. Pyrometer: Press E or Click to match target color!' },
+    { x: 860, y: 290, text: '3. Battery & Dash: Press Shift to Ink-Dash (watch B1 & B2!)' },
+    { x: 1260, y: 215, text: '4. Kiln Regulation: Align Pyrometers to cool the Fragile Core!' },
+    { x: 1750, y: 290, text: '5. Avoid Spikes & Ink Spills — Reach the Portal!' },
   ],
   platforms: [
     { x: 0, y: 480, w: 340, h: 120, type: 'solid' },
@@ -63,7 +63,7 @@ export const TUTORIAL_LEVEL = {
     y: 250,
     w: 200,
     h: 130,
-    startTemp: 340,
-    heatRate: 18,
+    startTemp: 320,
+    heatRate: 10,
   },
 };
