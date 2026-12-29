@@ -39,6 +39,11 @@ export const FINAL_LEVEL = {
     { x: 620, y: 714, w: 42, h: 16 },
     { x: 1080, y: 544, w: 42, h: 16 },
   ],
+  inkSpills: [
+    { x: 355, y: 984, w: 38, h: 16, pattern: 'patrol', rangeX: 115, speed: 2.6 },
+    { x: 600, y: 714, w: 36, h: 16, pattern: 'leap', rangeX: 85, rangeY: 26, speed: 2.4 },
+    { x: 1060, y: 204, w: 40, h: 16, pattern: 'sine', rangeX: 70, rangeY: 10, speed: 2.8 },
+  ],
   props: [
     { x: 85, y: 1410, type: 'bottle' },
     { x: 280, y: 1410, type: 'brush' },

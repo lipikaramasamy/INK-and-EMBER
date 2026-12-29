@@ -31,6 +31,9 @@ export const TUTORIAL_LEVEL = {
   spikes: [
     { x: 1730, y: 384, w: 56, h: 16 },
   ],
+  inkSpills: [
+    { x: 960, y: 364, w: 38, h: 16, pattern: 'patrol', rangeX: 110, speed: 2.2 },
+  ],
   killZones: [
     { x: 800, y: 565, w: 140, h: 35 },
   ],

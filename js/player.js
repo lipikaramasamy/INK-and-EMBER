@@ -34,6 +34,7 @@ export class Player {
     this.scaleX = 1;
     this.scaleY = 1;
     this.scarfPoints = Array.from({ length: 6 }, () => ({ x: this.x + this.w / 2, y: this.y + 10 }));
+    this.afterimages = [];
     this.dead = false;
     this.invulnTimer = 0;
   }
@@ -90,6 +91,7 @@ export class Player {
     if (this.dashTimer > 0) {
       this.dashTimer -= dt;
       this.vy = 0;
+      this.afterimages.push({ x: this.x, y: this.y, alpha: 0.55 });
     } else {
       // Passive battery recharge when not dashing
       this.battery1 = Math.min(100, this.battery1 + 10 * dt);
@@ -185,6 +187,14 @@ export class Player {
       }
     }
 
+    // Fade dash afterimages
+    for (let i = this.afterimages.length - 1; i >= 0; i--) {
+      this.afterimages[i].alpha -= dt * 3.2;
+      if (this.afterimages[i].alpha <= 0) {
+        this.afterimages.splice(i, 1);
+      }
+    }
+
     // Recover squash & stretch
     this.scaleX = lerp(this.scaleX, 1, 1 - Math.exp(-14 * dt));
     this.scaleY = lerp(this.scaleY, 1, 1 - Math.exp(-14 * dt));
@@ -204,6 +214,17 @@ export class Player {
 
   draw(ctx, camX, camY) {
     if (this.dead) return;
+
+    // Draw dash afterimages
+    for (const img of this.afterimages) {
+      ctx.save();
+      ctx.globalAlpha = img.alpha * 0.6;
+      ctx.fillStyle = '#ff6b35';
+      ctx.beginPath();
+      ctx.roundRect(img.x - camX, img.y - camY, this.w, this.h, 6);
+      ctx.fill();
+      ctx.restore();
+    }
 
     const px = this.x - camX;
     const py = this.y - camY;
