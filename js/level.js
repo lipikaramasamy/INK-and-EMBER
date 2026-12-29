@@ -311,9 +311,17 @@ export class Level {
       }
     }
 
-    // Portal
+    // Portal (requires all pyrometers aligned if any exist)
     if (aabbOverlap(player, this.portal)) {
-      return 'win';
+      const allAligned = this.pyrometers.every((p) => p.aligned);
+      if (!allAligned) {
+        const alignedCount = this.pyrometers.filter((p) => p.aligned).length;
+        if (onPyroFeedback) {
+          onPyroFeedback(`Align all Pyrometers first! (${alignedCount} / ${this.pyrometers.length})`, '#ff4d2e');
+        }
+      } else {
+        return 'win';
+      }
     }
 
     return 'playing';

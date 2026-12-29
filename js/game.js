@@ -59,6 +59,7 @@ export class Game {
       this.state = 'playing';
       this.ui.showScreen(null);
     });
+    document.getElementById('btn-transition-menu').addEventListener('click', () => this.goToTitle());
     document.getElementById('btn-play-again').addEventListener('click', () => this.startNewRun(0));
     document.getElementById('btn-win-title').addEventListener('click', () => this.goToTitle());
     document.getElementById('btn-retry').addEventListener('click', () => {
