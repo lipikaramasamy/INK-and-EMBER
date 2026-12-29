@@ -179,6 +179,7 @@ export class Player {
             this.scaleX = 1.26;
             this.scaleY = 0.76;
             particles.emitLandInk(this.x + this.w / 2, this.y + this.h);
+            audio.land();
           }
           this.vy = 0;
           this.onGround = true;
@@ -206,6 +207,7 @@ export class Player {
       if (this.runParticleTimer <= 0) {
         this.runParticleTimer = 0.08;
         particles.emitRunInk(this.x + this.w / 2 - this.facing * 6, this.y + this.h);
+        audio.step();
       }
       this.tilt = lerp(this.tilt, this.facing * 0.1, 1 - Math.exp(-14 * dt));
     } else if (!this.onGround) {

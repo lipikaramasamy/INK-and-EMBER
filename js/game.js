@@ -92,10 +92,21 @@ export class Game {
     };
     muteBtn.addEventListener('click', toggleSound);
     menuSoundBtn.addEventListener('click', toggleSound);
+
+    const musicBtn = document.getElementById('btn-music');
+    const menuMusicBtn = document.getElementById('btn-menu-music');
+    const toggleMusic = () => {
+      const muted = this.audio.toggleMusic();
+      musicBtn.textContent = muted ? '🔇' : '🎵';
+      menuMusicBtn.textContent = muted ? 'Music: OFF' : 'Music: ON';
+    };
+    musicBtn.addEventListener('click', toggleMusic);
+    menuMusicBtn.addEventListener('click', toggleMusic);
   }
 
   startNewRun(startIndex = 0) {
     this.audio.ensureContext();
+    this.audio.startMusic();
     this.totalElapsed = 0;
     this.deaths = 0;
     this.totalShardsCollected = 0;
@@ -134,10 +145,12 @@ export class Game {
     this.camera.shake(9, 0.28);
     this.particles.emitDeath(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2);
 
-    // In Level 2 (Rising Ember), if the ember tide caught you or you die, show loss screen
+    // In Level 5 (Rising Ember), if the ember tide caught you or you die, show loss screen
     if (this.level.risingEmber && this.player.y + this.player.h > this.level.emberY) {
+      this.audio.fail(this.levelIndex);
       this.state = 'loss';
       this.ui.setLossReason('The rising ember tide claimed you!');
+      this.ui.renderProgress('loss-progress', this.levelIndex, this.unlockedUpTo, false);
       this.ui.showScreen('loss');
       return;
     }
@@ -207,13 +220,14 @@ export class Game {
         this.handlePlayerDeath();
       } else if (outcome === 'melted') {
         this.deaths++;
-        this.audio.hurt();
+        this.audio.fail(this.levelIndex);
         this.state = 'loss';
         this.ui.setLossReason('The Fragile Core melted in the Kiln Zone!');
+        this.ui.renderProgress('loss-progress', this.levelIndex, this.unlockedUpTo, false);
         this.ui.showScreen('loss');
       } else if (outcome === 'win') {
         this.totalShardsCollected += collectedHere;
-        this.audio.win();
+        this.audio.win(this.levelIndex);
         if (this.levelIndex < LEVEL_DATA.length - 1) {
           if (this.levelIndex + 1 > this.unlockedUpTo) {
             this.unlockedUpTo = this.levelIndex + 1;
@@ -230,6 +244,7 @@ export class Game {
             this.totalShardsPossible,
             this.deaths
           );
+          this.ui.renderProgress('win-progress', this.levelIndex, this.unlockedUpTo, true);
           this.ui.showScreen('win');
         }
       }

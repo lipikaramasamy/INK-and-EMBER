@@ -85,6 +85,21 @@ export class UIManager {
     document.getElementById('loss-reason').textContent = reason;
   }
 
+  renderProgress(containerId, currentLevelIndex, unlockedUpTo, allCleared = false) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    const numerals = ['I', 'II', 'III', 'IV', 'V'];
+    el.innerHTML = numerals
+      .map((num, idx) => {
+        const isCleared = allCleared || idx < unlockedUpTo;
+        const isCurrent = !allCleared && idx === currentLevelIndex;
+        const cls = isCleared ? 'cleared' : isCurrent ? 'current' : '';
+        const icon = isCleared ? '✓' : isCurrent ? '●' : '🔒';
+        return `<span class="chapter-pill ${cls}">Ch.${num} ${icon}</span>`;
+      })
+      .join('');
+  }
+
   updateLevelSelect(unlockedUpTo) {
     for (let i = 0; i < 5; i++) {
       const btn = document.getElementById(`btn-level-${i + 1}`);
