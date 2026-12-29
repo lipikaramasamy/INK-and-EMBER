@@ -39,6 +39,13 @@ export const FINAL_LEVEL = {
     { x: 620, y: 714, w: 42, h: 16 },
     { x: 1080, y: 544, w: 42, h: 16 },
   ],
+  props: [
+    { x: 85, y: 1410, type: 'bottle' },
+    { x: 280, y: 1410, type: 'brush' },
+    { x: 125, y: 910, type: 'bottle' },
+    { x: 1040, y: 220, type: 'brush' },
+    { x: 1260, y: 220, type: 'bottle' },
+  ],
   shards: [
     { x: 445, y: 1295 },
     { x: 660, y: 1215 },

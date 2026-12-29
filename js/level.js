@@ -110,6 +110,8 @@ export class Level {
 
     this.platforms = data.platforms.map((p) => new Platform(p));
     this.spikes = data.spikes.map((s) => ({ ...s }));
+    this.killZones = data.killZones ? data.killZones.map((k) => ({ ...k })) : [];
+    this.props = data.props ? data.props.map((p) => ({ ...p })) : [];
     this.shards = data.shards.map((s) => ({ ...s, w: 18, h: 18, collected: false }));
     this.checkpoints = data.checkpoints.map((c) => ({ ...c, w: 26, h: 42, active: false }));
 
@@ -144,10 +146,15 @@ export class Level {
       return 'dead';
     }
 
-    // Spikes
+    // Spikes & Kill Zones
     const playerBox = { x: player.x + 3, y: player.y + 3, w: player.w - 6, h: player.h - 4 };
     for (const s of this.spikes) {
       if (aabbOverlap(playerBox, s)) {
+        return 'dead';
+      }
+    }
+    for (const kz of this.killZones) {
+      if (aabbOverlap(playerBox, kz)) {
         return 'dead';
       }
     }
@@ -201,9 +208,60 @@ export class Level {
     }
     ctx.restore();
 
+    // Decorative studio props (ink bottles & brushes)
+    for (const prop of this.props) {
+      const px = prop.x - camX;
+      const py = prop.y - camY;
+      ctx.save();
+      if (prop.type === 'bottle') {
+        // Ink bottle
+        ctx.fillStyle = '#1b1524';
+        ctx.strokeStyle = '#ff9f1c';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(px, py - 28, 22, 28, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#2e243d';
+        ctx.fillRect(px + 5, py - 35, 12, 7);
+        ctx.fillStyle = '#d9531e';
+        ctx.fillRect(px + 4, py - 18, 14, 8);
+      } else if (prop.type === 'brush') {
+        // Calligraphy brush leaning
+        ctx.translate(px, py);
+        ctx.rotate(-0.28);
+        ctx.fillStyle = '#5c341e';
+        ctx.fillRect(-3, -46, 6, 46);
+        ctx.fillStyle = '#18131f';
+        ctx.beginPath();
+        ctx.ellipse(0, -52, 5, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     // Platforms
     for (const p of this.platforms) {
       p.draw(ctx, camX, camY);
+    }
+
+    // Kill Zones
+    for (const kz of this.killZones) {
+      const kx = kz.x - camX;
+      const ky = kz.y - camY;
+      ctx.save();
+      const grad = ctx.createLinearGradient(0, ky, 0, ky + kz.h);
+      grad.addColorStop(0, 'rgba(255, 77, 46, 0.9)');
+      grad.addColorStop(1, 'rgba(120, 14, 8, 0.95)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(kx, ky, kz.w, kz.h);
+      ctx.strokeStyle = '#ffb703';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(kx, ky);
+      ctx.lineTo(kx + kz.w, ky);
+      ctx.stroke();
+      ctx.restore();
     }
 
     // Spikes

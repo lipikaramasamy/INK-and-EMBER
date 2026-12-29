@@ -31,6 +31,16 @@ export const TUTORIAL_LEVEL = {
   spikes: [
     { x: 1730, y: 384, w: 56, h: 16 },
   ],
+  killZones: [
+    { x: 800, y: 565, w: 140, h: 35 },
+  ],
+  props: [
+    { x: 45, y: 480, type: 'bottle' },
+    { x: 290, y: 480, type: 'brush' },
+    { x: 700, y: 380, type: 'bottle' },
+    { x: 1215, y: 420, type: 'brush' },
+    { x: 2120, y: 370, type: 'bottle' },
+  ],
   shards: [
     { x: 480, y: 385 },
     { x: 860, y: 320 },
