@@ -72,11 +72,27 @@ export class Background {
       ctx.globalAlpha = e.alpha;
       ctx.fillStyle = isFinal ? '#ff6b35' : '#d9531e';
       ctx.shadowColor = '#ff6b35';
-      ctx.shadowBlur = 6;
+      ctx.shadowBlur = 8;
       ctx.beginPath();
       ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.restore();
+
+    // Subtle parchment & ember vignette
+    ctx.save();
+    const vig = ctx.createRadialGradient(
+      this.width / 2,
+      this.height / 2,
+      this.height * 0.35,
+      this.width / 2,
+      this.height / 2,
+      this.width * 0.72
+    );
+    vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vig.addColorStop(1, isFinal ? 'rgba(20, 6, 4, 0.45)' : 'rgba(42, 29, 23, 0.25)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, this.width, this.height);
     ctx.restore();
   }
 
