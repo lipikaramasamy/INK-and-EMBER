@@ -1,4 +1,4 @@
-export class SoundManager {
+class SoundManager {
   constructor() {
     this.ctx = null;
     this.muted = false;

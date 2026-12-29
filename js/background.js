@@ -1,6 +1,5 @@
-import { randRange } from './utils.js';
 
-export class Background {
+class Background {
   constructor(width, height) {
     this.width = width;
     this.height = height;

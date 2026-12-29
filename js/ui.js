@@ -1,6 +1,5 @@
-import { formatTime } from './utils.js';
 
-export class UIManager {
+class UIManager {
   constructor() {
     this.hud = document.getElementById('hud');
     this.hudLevel = document.getElementById('hud-level');

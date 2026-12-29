@@ -1,4 +1,4 @@
-export const FINAL_LEVEL = {
+const FINAL_LEVEL = {
   id: 5,
   name: 'Level 5: Rising Ember',
   subtitle: 'High Pressure Final — Outrun the rising ember tide!',

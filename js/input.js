@@ -1,4 +1,4 @@
-export class InputHandler {
+class InputHandler {
   constructor() {
     this.keys = new Set();
     this.justPressed = new Set();

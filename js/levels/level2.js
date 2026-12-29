@@ -1,4 +1,4 @@
-export const LEVEL_2 = {
+const LEVEL_2 = {
   id: 2,
   name: 'Level 2: The Drafting Hall',
   subtitle: 'Moving platforms, patrolling ink spills, and kiln regulation',

@@ -1,4 +1,4 @@
-export const TUTORIAL_LEVEL = {
+const TUTORIAL_LEVEL = {
   id: 1,
   name: 'Level 1: The Inkwell',
   subtitle: 'Tutorial — Master movement, double jump, and ink-dash',

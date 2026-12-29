@@ -1,4 +1,4 @@
-export const LEVEL_3 = {
+const LEVEL_3 = {
   id: 3,
   name: 'Level 3: The Kiln Foundry',
   subtitle: 'Dual kiln zones, crumbling ledges, and leaping ink spills',

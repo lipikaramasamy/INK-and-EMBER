@@ -1,6 +1,5 @@
-import { clamp, lerp } from './utils.js';
 
-export class Camera {
+class Camera {
   constructor(width, height) {
     this.width = width;
     this.height = height;

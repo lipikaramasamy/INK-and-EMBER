@@ -1,6 +1,5 @@
-import { aabbOverlap, clamp, lerp } from './utils.js';
 
-export class Player {
+class Player {
   constructor(x, y) {
     this.w = 24;
     this.h = 34;

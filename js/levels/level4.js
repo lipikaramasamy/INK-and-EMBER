@@ -1,4 +1,4 @@
-export const LEVEL_4 = {
+const LEVEL_4 = {
   id: 4,
   name: 'Level 4: The Inkstorm',
   subtitle: 'High-speed ink spills, tight dashes, and volatile kilns',

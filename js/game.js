@@ -1,20 +1,7 @@
-import { InputHandler } from './input.js';
-import { Camera } from './camera.js';
-import { ParticleSystem } from './particles.js';
-import { SoundManager } from './audio.js';
-import { Player } from './player.js';
-import { Level } from './level.js';
-import { Background } from './background.js';
-import { UIManager } from './ui.js';
-import { TUTORIAL_LEVEL } from './levels/tutorial.js';
-import { LEVEL_2 } from './levels/level2.js';
-import { LEVEL_3 } from './levels/level3.js';
-import { LEVEL_4 } from './levels/level4.js';
-import { FINAL_LEVEL } from './levels/final.js';
 
 const LEVEL_DATA = [TUTORIAL_LEVEL, LEVEL_2, LEVEL_3, LEVEL_4, FINAL_LEVEL];
 
-export class Game {
+class Game {
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');

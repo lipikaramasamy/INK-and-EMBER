@@ -1,6 +1,5 @@
-import { randRange } from './utils.js';
 
-export class ParticleSystem {
+class ParticleSystem {
   constructor() {
     this.particles = [];
   }

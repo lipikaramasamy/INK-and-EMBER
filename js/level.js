@@ -1,13 +1,12 @@
-import { aabbOverlap } from './utils.js';
 
-export const FILAMENT_COLORS = [
+const FILAMENT_COLORS = [
   { name: 'Ember Orange', hex: '#ff6b35' },
   { name: 'Solar Gold', hex: '#ffb703' },
   { name: 'Cyan Flame', hex: '#00e5ff' },
   { name: 'Arcane Violet', hex: '#d946ef' },
 ];
 
-export class Platform {
+class Platform {
   constructor({ x, y, w, h, type = 'solid', moveX = 0, moveY = 0, speed = 1.5 }) {
     this.x = x;
     this.y = y;
@@ -103,7 +102,7 @@ export class Platform {
   }
 }
 
-export class Level {
+class Level {
   constructor(data) {
     this.id = data.id;
     this.name = data.name;
