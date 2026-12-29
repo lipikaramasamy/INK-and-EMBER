@@ -9,6 +9,90 @@
 <body>
   <div id="game-wrapper">
     <canvas id="game-canvas" width="960" height="540"></canvas>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <span id="hud-level" class="hud-badge">Level 1</span>
+        <span class="hud-pill">Shards: <strong id="hud-shards">0 / 0</strong></span>
+        <span class="hud-pill">Dash: <strong id="hud-dash" class="ready">READY</strong></span>
+      </div>
+      <div class="hud-right">
+        <span id="hud-timer" class="hud-pill">00:00.00</span>
+        <button id="btn-mute" class="icon-btn" title="Toggle Sound">🔊</button>
+        <button id="btn-pause" class="icon-btn" title="Pause (Esc)">⏸</button>
+      </div>
+    </div>
+
+    <!-- Title Screen -->
+    <div id="screen-title" class="overlay">
+      <div class="panel">
+        <p class="eyebrow">2D PLATFORMER</p>
+        <h1 class="game-title">INK &amp; EMBER</h1>
+        <p class="subtitle">Master the ink-dash in the Tutorial, then outrun the rising ember tide in the High Pressure Final.</p>
+        <div class="controls-grid">
+          <div><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd> Move</div>
+          <div><kbd>Space</kbd> / <kbd>W</kbd> Jump &amp; Double Jump</div>
+          <div><kbd>Shift</kbd> / <kbd>K</kbd> Ink-Dash</div>
+          <div><kbd>R</kbd> Quick Restart &nbsp;|&nbsp; <kbd>Esc</kbd> Pause</div>
+        </div>
+        <button id="btn-start" class="primary-btn">Start Adventure</button>
+      </div>
+    </div>
+
+    <!-- Pause Screen -->
+    <div id="screen-pause" class="overlay hidden">
+      <div class="panel">
+        <h2>PAUSED</h2>
+        <p class="subtitle">Take a breath before the embers catch up.</p>
+        <div class="btn-row">
+          <button id="btn-resume" class="primary-btn">Resume</button>
+          <button id="btn-restart-level" class="secondary-btn">Restart Level</button>
+          <button id="btn-quit" class="secondary-btn">Title Screen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Transition Screen -->
+    <div id="screen-transition" class="overlay hidden">
+      <div class="panel">
+        <p class="eyebrow">TUTORIAL COMPLETE</p>
+        <h2>LEVEL 2: RISING EMBER</h2>
+        <p class="subtitle">The ember tide is rising from below. Climb fast, use crumbling ledges wisely, and reach the summit portal!</p>
+        <button id="btn-next-level" class="primary-btn">Enter the Final</button>
+      </div>
+    </div>
+
+    <!-- Win Screen -->
+    <div id="screen-win" class="overlay hidden">
+      <div class="panel">
+        <p class="eyebrow">VICTORY</p>
+        <h2 class="win-title">ESCAPED THE EMBER TIDE!</h2>
+        <p class="subtitle">You conquered both the Inkwell and the Rising Ember.</p>
+        <div class="stats-grid">
+          <div class="stat-box"><span>Total Time</span><strong id="win-time">00:00.00</strong></div>
+          <div class="stat-box"><span>Shards</span><strong id="win-shards">0 / 0</strong></div>
+          <div class="stat-box"><span>Deaths</span><strong id="win-deaths">0</strong></div>
+        </div>
+        <div class="btn-row">
+          <button id="btn-play-again" class="primary-btn">Play Again</button>
+          <button id="btn-win-title" class="secondary-btn">Title Screen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loss Screen -->
+    <div id="screen-loss" class="overlay hidden">
+      <div class="panel">
+        <p class="eyebrow loss-eyebrow">CONSUMED</p>
+        <h2 class="loss-title">YOU FELL TO THE EMBERS</h2>
+        <p id="loss-reason" class="subtitle">The rising ember tide claimed you.</p>
+        <div class="btn-row">
+          <button id="btn-retry" class="primary-btn">Retry Level</button>
+          <button id="btn-loss-title" class="secondary-btn">Title Screen</button>
+        </div>
+      </div>
+    </div>
   </div>
   <script type="module" src="js/main.js"></script>
 </body>

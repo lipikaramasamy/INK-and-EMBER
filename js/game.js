@@ -1,0 +1,202 @@
+import { InputHandler } from './input.js';
+import { Camera } from './camera.js';
+import { ParticleSystem } from './particles.js';
+import { SoundManager } from './audio.js';
+import { Player } from './player.js';
+import { Level } from './level.js';
+import { Background } from './background.js';
+import { UIManager } from './ui.js';
+import { TUTORIAL_LEVEL } from './levels/tutorial.js';
+import { FINAL_LEVEL } from './levels/final.js';
+
+const LEVEL_DATA = [TUTORIAL_LEVEL, FINAL_LEVEL];
+
+export class Game {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.input = new InputHandler();
+    this.camera = new Camera(canvas.width, canvas.height);
+    this.particles = new ParticleSystem();
+    this.audio = new SoundManager();
+    this.background = new Background(canvas.width, canvas.height);
+    this.ui = new UIManager();
+
+    this.state = 'title'; // 'title' | 'playing' | 'paused' | 'transition' | 'win' | 'loss'
+    this.levelIndex = 0;
+    this.level = null;
+    this.player = null;
+
+    this.totalElapsed = 0;
+    this.deaths = 0;
+    this.totalShardsCollected = 0;
+    this.totalShardsPossible = LEVEL_DATA.reduce((sum, l) => sum + l.shards.length, 0);
+    this.animTime = 0;
+
+    this.bindUI();
+    this.loadLevel(0, false);
+    this.ui.showScreen('title');
+  }
+
+  bindUI() {
+    document.getElementById('btn-start').addEventListener('click', () => this.startNewRun());
+    document.getElementById('btn-resume').addEventListener('click', () => this.setPaused(false));
+    document.getElementById('btn-restart-level').addEventListener('click', () => {
+      this.loadLevel(this.levelIndex, true);
+      this.setPaused(false);
+    });
+    document.getElementById('btn-quit').addEventListener('click', () => this.goToTitle());
+    document.getElementById('btn-next-level').addEventListener('click', () => {
+      this.loadLevel(1, true);
+      this.state = 'playing';
+      this.ui.showScreen(null);
+    });
+    document.getElementById('btn-play-again').addEventListener('click', () => this.startNewRun());
+    document.getElementById('btn-win-title').addEventListener('click', () => this.goToTitle());
+    document.getElementById('btn-retry').addEventListener('click', () => {
+      this.loadLevel(this.levelIndex, true);
+      this.state = 'playing';
+      this.ui.showScreen(null);
+    });
+    document.getElementById('btn-loss-title').addEventListener('click', () => this.goToTitle());
+
+    document.getElementById('btn-pause').addEventListener('click', () => {
+      if (this.state === 'playing') this.setPaused(true);
+      else if (this.state === 'paused') this.setPaused(false);
+    });
+
+    const muteBtn = document.getElementById('btn-mute');
+    muteBtn.addEventListener('click', () => {
+      const muted = this.audio.toggleMute();
+      muteBtn.textContent = muted ? '🔇' : '🔊';
+    });
+  }
+
+  startNewRun() {
+    this.audio.ensureContext();
+    this.totalElapsed = 0;
+    this.deaths = 0;
+    this.totalShardsCollected = 0;
+    this.loadLevel(0, true);
+    this.state = 'playing';
+    this.ui.showScreen(null);
+  }
+
+  goToTitle() {
+    this.state = 'title';
+    this.loadLevel(0, false);
+    this.ui.showScreen('title');
+  }
+
+  setPaused(paused) {
+    if (paused && this.state === 'playing') {
+      this.state = 'paused';
+      this.ui.showScreen('pause');
+    } else if (!paused && this.state === 'paused') {
+      this.state = 'playing';
+      this.ui.showScreen(null);
+    }
+  }
+
+  loadLevel(index, resetParticles = true) {
+    this.levelIndex = index;
+    this.level = new Level(LEVEL_DATA[index]);
+    this.player = new Player(this.level.spawn.x, this.level.spawn.y);
+    this.camera.snap(this.player.x, this.player.y, this.level.width, this.level.height);
+    if (resetParticles) this.particles.clear();
+  }
+
+  handlePlayerDeath() {
+    this.deaths++;
+    this.audio.hurt();
+    this.camera.shake(9, 0.28);
+    this.particles.emitDeath(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2);
+
+    // In Level 2 (Rising Ember), if the ember tide caught you or you die, show loss screen
+    if (this.level.risingEmber && this.player.y + this.player.h > this.level.emberY) {
+      this.state = 'loss';
+      this.ui.setLossReason('The rising ember tide claimed you!');
+      this.ui.showScreen('loss');
+      return;
+    }
+
+    // Respawn at last checkpoint
+    this.level.resetDynamic();
+    this.player.reset(this.player.spawnX, this.player.spawnY);
+    this.camera.snap(this.player.x, this.player.y, this.level.width, this.level.height);
+  }
+
+  update(dt) {
+    this.animTime += dt;
+    this.background.update(dt);
+
+    if (this.input.pausePressed) {
+      if (this.state === 'playing') this.setPaused(true);
+      else if (this.state === 'paused') this.setPaused(false);
+    }
+
+    if (this.state === 'playing') {
+      if (this.input.restartPressed) {
+        this.loadLevel(this.levelIndex, true);
+      }
+
+      this.totalElapsed += dt;
+      this.player.update(dt, this.input, this.level.platforms, this.particles, this.audio);
+      const outcome = this.level.update(dt, this.player, this.particles, this.audio, this.camera);
+
+      this.particles.update(dt);
+      this.camera.follow(
+        this.player.x + this.player.w / 2,
+        this.player.y + this.player.h / 2,
+        this.level.width,
+        this.level.height,
+        dt
+      );
+
+      const collectedHere = this.level.shards.filter((s) => s.collected).length;
+      this.ui.updateHUD(
+        this.level.name,
+        collectedHere,
+        this.level.shards.length,
+        this.totalElapsed,
+        this.player.dashCooldown
+      );
+
+      if (outcome === 'dead') {
+        this.handlePlayerDeath();
+      } else if (outcome === 'win') {
+        this.totalShardsCollected += collectedHere;
+        this.audio.win();
+        if (this.levelIndex === 0) {
+          this.state = 'transition';
+          this.ui.showScreen('transition');
+        } else {
+          this.state = 'win';
+          this.ui.setWinStats(
+            this.totalElapsed,
+            this.totalShardsCollected,
+            this.totalShardsPossible,
+            this.deaths
+          );
+          this.ui.showScreen('win');
+        }
+      }
+    }
+
+    this.input.endFrame();
+  }
+
+  draw() {
+    const cam = this.camera.getOffset();
+    const isFinal = this.levelIndex === 1;
+
+    this.background.draw(this.ctx, cam.x, cam.y, isFinal);
+    if (this.level) {
+      this.level.draw(this.ctx, cam.x, cam.y, this.animTime);
+    }
+    if (this.player) {
+      this.player.draw(this.ctx, cam.x, cam.y);
+    }
+    this.particles.draw(this.ctx, cam.x, cam.y);
+  }
+}
