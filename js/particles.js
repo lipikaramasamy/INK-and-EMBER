@@ -54,6 +54,36 @@ export class ParticleSystem {
     });
   }
 
+  emitRunInk(x, y) {
+    this.emit(x, y, 2, {
+      color: '#1b1526',
+      speedMin: 15,
+      speedMax: 55,
+      angleMin: Math.PI + 0.2,
+      angleMax: Math.PI * 2 - 0.2,
+      lifeMin: 0.16,
+      lifeMax: 0.32,
+      sizeMin: 1.8,
+      sizeMax: 3.4,
+      gravity: 180,
+    });
+  }
+
+  emitLandInk(x, y) {
+    this.emit(x, y, 10, {
+      color: '#1b1526',
+      speedMin: 35,
+      speedMax: 110,
+      angleMin: Math.PI + 0.15,
+      angleMax: Math.PI * 2 - 0.15,
+      lifeMin: 0.2,
+      lifeMax: 0.42,
+      sizeMin: 2,
+      sizeMax: 4.5,
+      gravity: 220,
+    });
+  }
+
   emitDash(x, y, dir) {
     this.emit(x, y, 14, {
       color: '#ff7b3d',

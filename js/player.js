@@ -30,9 +30,12 @@ export class Player {
     this.battery1 = 100;
     this.battery2 = 100;
 
-    // Visuals
+    // Visuals & Animations
     this.scaleX = 1;
     this.scaleY = 1;
+    this.tilt = 0;
+    this.runCycle = 0;
+    this.runParticleTimer = 0;
     this.scarfPoints = Array.from({ length: 6 }, () => ({ x: this.x + this.w / 2, y: this.y + 10 }));
     this.afterimages = [];
     this.dead = false;
@@ -172,9 +175,10 @@ export class Player {
       if (aabbOverlap(this, plat)) {
         if (this.vy > 0) {
           this.y = plat.y - this.h;
-          if (!this.wasOnGround && this.vy > 240) {
-            this.scaleX = 1.24;
-            this.scaleY = 0.78;
+          if (!this.wasOnGround && this.vy > 180) {
+            this.scaleX = 1.26;
+            this.scaleY = 0.76;
+            particles.emitLandInk(this.x + this.w / 2, this.y + this.h);
           }
           this.vy = 0;
           this.onGround = true;
@@ -193,6 +197,26 @@ export class Player {
       if (this.afterimages[i].alpha <= 0) {
         this.afterimages.splice(i, 1);
       }
+    }
+
+    // Running, jumping, and falling animation state
+    if (this.onGround && Math.abs(this.vx) > 25) {
+      this.runCycle += dt * 14;
+      this.runParticleTimer -= dt;
+      if (this.runParticleTimer <= 0) {
+        this.runParticleTimer = 0.08;
+        particles.emitRunInk(this.x + this.w / 2 - this.facing * 6, this.y + this.h);
+      }
+      this.tilt = lerp(this.tilt, this.facing * 0.1, 1 - Math.exp(-14 * dt));
+    } else if (!this.onGround) {
+      const airTilt = this.vy < 0 ? this.facing * 0.06 : -this.facing * 0.05;
+      this.tilt = lerp(this.tilt, airTilt, 1 - Math.exp(-10 * dt));
+      if (this.vy > 140) {
+        this.scaleX = lerp(this.scaleX, 0.9, 1 - Math.exp(-8 * dt));
+        this.scaleY = lerp(this.scaleY, 1.12, 1 - Math.exp(-8 * dt));
+      }
+    } else {
+      this.tilt = lerp(this.tilt, 0, 1 - Math.exp(-14 * dt));
     }
 
     // Recover squash & stretch
@@ -250,8 +274,10 @@ export class Player {
     // Draw ink body with squash & stretch
     ctx.save();
     const cx = px + this.w / 2;
-    const cy = py + this.h;
+    const bob = this.onGround && Math.abs(this.vx) > 25 ? Math.abs(Math.sin(this.runCycle)) * -3 : 0;
+    const cy = py + this.h + bob;
     ctx.translate(cx, cy);
+    ctx.rotate(this.tilt);
     ctx.scale(this.scaleX, this.scaleY);
 
     // Outer ember rim glow during dash

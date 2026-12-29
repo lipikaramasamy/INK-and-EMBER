@@ -240,7 +240,7 @@ export class Game {
 
   draw() {
     const cam = this.camera.getOffset();
-    const isFinal = this.levelIndex === 1;
+    const isFinal = this.levelIndex === LEVEL_DATA.length - 1;
 
     this.background.draw(this.ctx, cam.x, cam.y, isFinal);
     if (this.level) {
