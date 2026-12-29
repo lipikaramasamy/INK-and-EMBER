@@ -84,4 +84,16 @@ export class UIManager {
   setLossReason(reason) {
     document.getElementById('loss-reason').textContent = reason;
   }
+
+  updateLevelSelect(unlockedUpTo) {
+    for (let i = 0; i < 5; i++) {
+      const btn = document.getElementById(`btn-level-${i + 1}`);
+      const badge = document.getElementById(`lock-${i}`);
+      if (!btn || !badge) continue;
+      const unlocked = i <= unlockedUpTo;
+      btn.disabled = !unlocked;
+      btn.classList.toggle('locked', !unlocked);
+      badge.textContent = unlocked ? 'UNLOCKED' : '🔒 LOCKED';
+    }
+  }
 }

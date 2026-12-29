@@ -36,8 +36,10 @@ export class Game {
     this.totalShardsCollected = 0;
     this.totalShardsPossible = LEVEL_DATA.reduce((sum, l) => sum + l.shards.length, 0);
     this.animTime = 0;
+    this.unlockedUpTo = Number(localStorage.getItem('ink_ember_unlocked') ?? 0);
 
     this.bindUI();
+    this.ui.updateLevelSelect(this.unlockedUpTo);
     this.loadLevel(0, false);
     this.ui.showScreen('title');
   }
@@ -213,6 +215,11 @@ export class Game {
         this.totalShardsCollected += collectedHere;
         this.audio.win();
         if (this.levelIndex < LEVEL_DATA.length - 1) {
+          if (this.levelIndex + 1 > this.unlockedUpTo) {
+            this.unlockedUpTo = this.levelIndex + 1;
+            localStorage.setItem('ink_ember_unlocked', String(this.unlockedUpTo));
+            this.ui.updateLevelSelect(this.unlockedUpTo);
+          }
           this.state = 'transition';
           this.ui.showScreen('transition');
         } else {
