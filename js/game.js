@@ -16,6 +16,7 @@ export class Game {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.input = new InputHandler();
+    this.input.registerCanvasClick(canvas);
     this.camera = new Camera(canvas.width, canvas.height);
     this.particles = new ParticleSystem();
     this.audio = new SoundManager();
@@ -153,7 +154,17 @@ export class Game {
 
       this.totalElapsed += dt;
       this.player.update(dt, this.input, this.level.platforms, this.particles, this.audio);
-      const outcome = this.level.update(dt, this.player, this.particles, this.audio, this.camera);
+      const camOffset = this.camera.getOffset();
+      const outcome = this.level.update(
+        dt,
+        this.player,
+        this.particles,
+        this.audio,
+        this.camera,
+        this.input,
+        camOffset,
+        (msg, col) => this.ui.showPyroFeedback(msg, col)
+      );
 
       this.particles.update(dt);
       this.camera.follow(
@@ -165,10 +176,13 @@ export class Game {
       );
 
       const collectedHere = this.level.shards.filter((s) => s.collected).length;
+      const pyroAligned = this.level.pyrometers.filter((p) => p.aligned).length;
       this.ui.updateHUD(
         this.level.name,
         collectedHere,
         this.level.shards.length,
+        pyroAligned,
+        this.level.pyrometers.length,
         this.totalElapsed,
         this.player.dashCooldown
       );

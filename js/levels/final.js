@@ -59,4 +59,8 @@ export const FINAL_LEVEL = {
     { x: 160, y: 868 },
     { x: 830, y: 418 },
   ],
+  pyrometers: [
+    { x: 240, y: 1410, targetIndex: 1, currentIndex: 3 },
+    { x: 870, y: 1180, targetIndex: 3, currentIndex: 0 },
+  ],
 };

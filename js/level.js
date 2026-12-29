@@ -1,5 +1,12 @@
 import { aabbOverlap } from './utils.js';
 
+export const FILAMENT_COLORS = [
+  { name: 'Ember Orange', hex: '#ff6b35' },
+  { name: 'Solar Gold', hex: '#ffb703' },
+  { name: 'Cyan Flame', hex: '#00e5ff' },
+  { name: 'Arcane Violet', hex: '#d946ef' },
+];
+
 export class Platform {
   constructor({ x, y, w, h, type = 'solid', moveX = 0, moveY = 0, speed = 1.5 }) {
     this.x = x;
@@ -114,6 +121,16 @@ export class Level {
     this.props = data.props ? data.props.map((p) => ({ ...p })) : [];
     this.shards = data.shards.map((s) => ({ ...s, w: 18, h: 18, collected: false }));
     this.checkpoints = data.checkpoints.map((c) => ({ ...c, w: 26, h: 42, active: false }));
+    this.pyrometers = (data.pyrometers || []).map((p) => ({
+      x: p.x,
+      y: p.y,
+      w: 36,
+      h: 52,
+      targetIndex: p.targetIndex ?? 0,
+      currentIndex: p.currentIndex ?? 1,
+      aligned: (p.targetIndex ?? 0) === (p.currentIndex ?? 1),
+      near: false,
+    }));
 
     this.emberY = this.risingEmber ? this.risingEmber.startY : this.height + 200;
   }
@@ -129,7 +146,7 @@ export class Level {
     this.emberY = this.risingEmber ? this.risingEmber.startY : this.height + 200;
   }
 
-  update(dt, player, particles, audio, camera) {
+  update(dt, player, particles, audio, camera, input, camOffset, onPyroFeedback) {
     for (const p of this.platforms) {
       p.update(dt);
     }
@@ -176,6 +193,39 @@ export class Level {
         player.setSpawn(cp.x, cp.y - 4);
         particles.emitCollect(cp.x + cp.w / 2, cp.y + 10);
         audio.checkpoint();
+      }
+    }
+
+    // Ink Stroke Pyrometer Machines (Keyboard E/F when near, or Mouse Click)
+    for (const py of this.pyrometers) {
+      const dist = Math.hypot(
+        player.x + player.w / 2 - (py.x + py.w / 2),
+        player.y + player.h / 2 - (py.y - py.h / 2)
+      );
+      py.near = dist < 75;
+
+      let clicked = false;
+      if (input && input.mouseClick && camOffset) {
+        const wx = input.mouseClick.x + camOffset.x;
+        const wy = input.mouseClick.y + camOffset.y;
+        if (wx >= py.x - 10 && wx <= py.x + py.w + 10 && wy >= py.y - py.h - 14 && wy <= py.y + 8) {
+          clicked = true;
+        }
+      }
+
+      if ((py.near && input && input.interactPressed) || clicked) {
+        py.currentIndex = (py.currentIndex + 1) % FILAMENT_COLORS.length;
+        py.aligned = py.currentIndex === py.targetIndex;
+        const col = FILAMENT_COLORS[py.currentIndex];
+        if (py.aligned) {
+          particles.emitCollect(py.x + py.w / 2, py.y - py.h / 2);
+          audio.checkpoint();
+          camera.shake(3, 0.12);
+          if (onPyroFeedback) onPyroFeedback(`Filament Aligned: ${col.name} ✓`, col.hex);
+        } else {
+          audio.collect();
+          if (onPyroFeedback) onPyroFeedback(`Filament: ${col.name} — Match target!`, col.hex);
+        }
       }
     }
 
@@ -284,6 +334,53 @@ export class Level {
       }
     }
     ctx.restore();
+
+    // Ink Stroke Pyrometer Machines
+    for (const py of this.pyrometers) {
+      const px = py.x - camX;
+      const baseY = py.y - camY;
+      const targetCol = FILAMENT_COLORS[py.targetIndex].hex;
+      const currCol = FILAMENT_COLORS[py.currentIndex].hex;
+
+      ctx.save();
+      // Machine housing (ink-stroke brass frame)
+      ctx.fillStyle = '#1f1826';
+      ctx.strokeStyle = py.aligned ? '#ffb703' : '#5e4b40';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(px, baseY - py.h, py.w, py.h, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Target color ring at top
+      ctx.fillStyle = targetCol;
+      ctx.shadowColor = targetCol;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(px + py.w / 2, baseY - py.h - 8, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Current filament core
+      ctx.fillStyle = currCol;
+      ctx.shadowColor = currCol;
+      ctx.shadowBlur = py.aligned ? 16 : 8;
+      ctx.beginPath();
+      ctx.roundRect(px + 9, baseY - py.h + 12, py.w - 18, 26, 4);
+      ctx.fill();
+
+      // Color-matching feedback label
+      ctx.shadowBlur = 0;
+      ctx.font = 'bold 11px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      if (py.aligned) {
+        ctx.fillStyle = '#ffb703';
+        ctx.fillText('ALIGNED ✓', px + py.w / 2, baseY - py.h - 20);
+      } else if (py.near) {
+        ctx.fillStyle = '#f4efe6';
+        ctx.fillText('MATCH [E / Click]', px + py.w / 2, baseY - py.h - 20);
+      }
+      ctx.restore();
+    }
 
     // Checkpoints (Ink Lanterns)
     for (const cp of this.checkpoints) {

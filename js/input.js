@@ -3,6 +3,7 @@ export class InputHandler {
     this.keys = new Set();
     this.justPressed = new Set();
     this.justReleased = new Set();
+    this.mouseClick = null;
 
     window.addEventListener('keydown', (e) => {
       const code = e.code;
@@ -81,8 +82,25 @@ export class InputHandler {
     return this.wasPressed(['KeyR']);
   }
 
+  get interactPressed() {
+    return this.wasPressed(['KeyE', 'KeyF']);
+  }
+
+  registerCanvasClick(canvas) {
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      this.mouseClick = {
+        x: (e.clientX - rect.left) * scaleX,
+        y: (e.clientY - rect.top) * scaleY,
+      };
+    });
+  }
+
   endFrame() {
     this.justPressed.clear();
     this.justReleased.clear();
+    this.mouseClick = null;
   }
 }

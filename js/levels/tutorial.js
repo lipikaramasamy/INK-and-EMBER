@@ -51,4 +51,8 @@ export const TUTORIAL_LEVEL = {
   checkpoints: [
     { x: 1260, y: 378 },
   ],
+  pyrometers: [
+    { x: 510, y: 430, targetIndex: 0, currentIndex: 2 },
+    { x: 1320, y: 420, targetIndex: 2, currentIndex: 0 },
+  ],
 };
