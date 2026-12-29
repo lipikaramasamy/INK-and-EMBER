@@ -1,6 +1,6 @@
 export const FINAL_LEVEL = {
-  id: 2,
-  name: 'Level 2: Rising Ember',
+  id: 5,
+  name: 'Level 5: Rising Ember',
   subtitle: 'High Pressure Final — Outrun the rising ember tide!',
   width: 1400,
   height: 1500,

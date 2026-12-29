@@ -7,9 +7,12 @@ import { Level } from './level.js';
 import { Background } from './background.js';
 import { UIManager } from './ui.js';
 import { TUTORIAL_LEVEL } from './levels/tutorial.js';
+import { LEVEL_2 } from './levels/level2.js';
+import { LEVEL_3 } from './levels/level3.js';
+import { LEVEL_4 } from './levels/level4.js';
 import { FINAL_LEVEL } from './levels/final.js';
 
-const LEVEL_DATA = [TUTORIAL_LEVEL, FINAL_LEVEL];
+const LEVEL_DATA = [TUTORIAL_LEVEL, LEVEL_2, LEVEL_3, LEVEL_4, FINAL_LEVEL];
 
 export class Game {
   constructor(canvas) {
@@ -47,6 +50,9 @@ export class Game {
     document.getElementById('btn-howto-back').addEventListener('click', () => this.ui.showScreen('title'));
     document.getElementById('btn-level-1').addEventListener('click', () => this.startNewRun(0));
     document.getElementById('btn-level-2').addEventListener('click', () => this.startNewRun(1));
+    document.getElementById('btn-level-3').addEventListener('click', () => this.startNewRun(2));
+    document.getElementById('btn-level-4').addEventListener('click', () => this.startNewRun(3));
+    document.getElementById('btn-level-5').addEventListener('click', () => this.startNewRun(4));
 
     document.getElementById('btn-resume').addEventListener('click', () => this.setPaused(false));
     document.getElementById('btn-restart-level').addEventListener('click', () => {
@@ -55,7 +61,8 @@ export class Game {
     });
     document.getElementById('btn-quit').addEventListener('click', () => this.goToTitle());
     document.getElementById('btn-next-level').addEventListener('click', () => {
-      this.loadLevel(1, true);
+      const nextIdx = Math.min(this.levelIndex + 1, LEVEL_DATA.length - 1);
+      this.loadLevel(nextIdx, true);
       this.state = 'playing';
       this.ui.showScreen(null);
     });
@@ -205,7 +212,7 @@ export class Game {
       } else if (outcome === 'win') {
         this.totalShardsCollected += collectedHere;
         this.audio.win();
-        if (this.levelIndex === 0) {
+        if (this.levelIndex < LEVEL_DATA.length - 1) {
           this.state = 'transition';
           this.ui.showScreen('transition');
         } else {
