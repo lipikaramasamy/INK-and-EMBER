@@ -178,7 +178,9 @@ export class Game {
 
       const collectedHere = this.level.shards.filter((s) => s.collected).length;
       const pyroAligned = this.level.pyrometers.filter((p) => p.aligned).length;
-      const kilnTemp = this.level.kiln ? this.level.kiln.temp : null;
+      const kilnTemp = this.level.kilns.length
+        ? Math.max(...this.level.kilns.map((k) => k.temp))
+        : null;
       this.ui.updateHUD(
         this.level.name,
         collectedHere,

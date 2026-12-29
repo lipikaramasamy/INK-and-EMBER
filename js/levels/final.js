@@ -8,7 +8,7 @@ export const FINAL_LEVEL = {
   portal: { x: 1180, y: 164 },
   risingEmber: {
     startY: 1520,
-    speed: 26,
+    speed: 32,
   },
   hints: [
     { x: 260, y: 1310, text: 'The Ember Tide is rising! Climb fast!' },
@@ -68,12 +68,22 @@ export const FINAL_LEVEL = {
     { x: 240, y: 1410, targetIndex: 1, currentIndex: 3 },
     { x: 870, y: 1180, targetIndex: 3, currentIndex: 0 },
   ],
-  kiln: {
-    x: 780,
-    y: 1020,
-    w: 220,
-    h: 130,
-    startTemp: 420,
-    heatRate: 28,
-  },
+  kilns: [
+    {
+      x: 780,
+      y: 1020,
+      w: 220,
+      h: 130,
+      startTemp: 420,
+      heatRate: 26,
+    },
+    {
+      x: 740,
+      y: 310,
+      w: 210,
+      h: 120,
+      startTemp: 460,
+      heatRate: 30,
+    },
+  ],
 };

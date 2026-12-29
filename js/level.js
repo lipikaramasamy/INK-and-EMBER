@@ -145,11 +145,12 @@ export class Level {
     }));
 
     this.emberY = this.risingEmber ? this.risingEmber.startY : this.height + 200;
-    this.kiln = data.kiln ? {
-      ...data.kiln,
-      temp: data.kiln.startTemp ?? 340,
+    const kilnList = data.kilns ? data.kilns : data.kiln ? [data.kiln] : [];
+    this.kilns = kilnList.map((k) => ({
+      ...k,
+      temp: k.startTemp ?? 340,
       coreIntegrity: 100,
-    } : null;
+    }));
   }
 
   resetDynamic() {
@@ -161,9 +162,9 @@ export class Level {
       p.solid = true;
     });
     this.emberY = this.risingEmber ? this.risingEmber.startY : this.height + 200;
-    if (this.kiln) {
-      this.kiln.temp = this.kiln.startTemp ?? 340;
-      this.kiln.coreIntegrity = 100;
+    for (const k of this.kilns) {
+      k.temp = k.startTemp ?? 340;
+      k.coreIntegrity = 100;
     }
   }
 
@@ -283,31 +284,31 @@ export class Level {
           particles.emitCollect(py.x + py.w / 2, py.y - py.h / 2);
           audio.checkpoint();
           camera.shake(3, 0.12);
-          if (this.kiln) {
-            this.kiln.temp = Math.max(260, this.kiln.temp - 220);
-            this.kiln.coreIntegrity = Math.min(100, this.kiln.coreIntegrity + 25);
+          for (const k of this.kilns) {
+            k.temp = Math.max(260, k.temp - 220);
+            k.coreIntegrity = Math.min(100, k.coreIntegrity + 25);
           }
           if (onPyroFeedback) onPyroFeedback(`Filament Aligned: ${col.name} ✓ (Kiln Cooled!)`, col.hex);
         } else {
           audio.collect();
-          if (this.kiln) {
-            this.kiln.temp = Math.max(260, this.kiln.temp - 110);
+          for (const k of this.kilns) {
+            k.temp = Math.max(260, k.temp - 110);
           }
           if (onPyroFeedback) onPyroFeedback(`Filament: ${col.name} — Match target!`, col.hex);
         }
       }
     }
 
-    // Iterative Kiln Zone temperature & Fragile Core integrity
-    if (this.kiln) {
-      this.kiln.temp = Math.min(1100, this.kiln.temp + this.kiln.heatRate * dt);
-      if (this.kiln.temp >= 850) {
-        this.kiln.coreIntegrity = Math.max(0, this.kiln.coreIntegrity - 16 * dt);
-        if (this.kiln.coreIntegrity <= 0) {
+    // Iterative Kiln Zones temperature & Fragile Core integrity
+    for (const k of this.kilns) {
+      k.temp = Math.min(1100, k.temp + k.heatRate * dt);
+      if (k.temp >= 850) {
+        k.coreIntegrity = Math.max(0, k.coreIntegrity - 18 * dt);
+        if (k.coreIntegrity <= 0) {
           return 'melted';
         }
-      } else if (this.kiln.temp < 650 && this.kiln.coreIntegrity < 100) {
-        this.kiln.coreIntegrity = Math.min(100, this.kiln.coreIntegrity + 8 * dt);
+      } else if (k.temp < 650 && k.coreIntegrity < 100) {
+        k.coreIntegrity = Math.min(100, k.coreIntegrity + 8 * dt);
       }
     }
 
@@ -328,27 +329,27 @@ export class Level {
   }
 
   draw(ctx, camX, camY, time) {
-    // Iterative Kiln Zone & Fragile Core
-    if (this.kiln) {
-      const kx = this.kiln.x - camX;
-      const ky = this.kiln.y - camY;
-      const isDanger = this.kiln.temp >= 850;
-      const isWarn = this.kiln.temp >= 650 && !isDanger;
+    // Iterative Kiln Zones & Fragile Cores
+    for (const k of this.kilns) {
+      const kx = k.x - camX;
+      const ky = k.y - camY;
+      const isDanger = k.temp >= 850;
+      const isWarn = k.temp >= 650 && !isDanger;
       const zoneColor = isDanger ? 'rgba(255, 77, 46, 0.22)' : isWarn ? 'rgba(255, 159, 28, 0.16)' : 'rgba(255, 107, 53, 0.10)';
       const borderColor = isDanger ? '#ff4d2e' : isWarn ? '#ff9f1c' : '#ff6b35';
 
       ctx.save();
       ctx.fillStyle = zoneColor;
-      ctx.fillRect(kx, ky, this.kiln.w, this.kiln.h);
+      ctx.fillRect(kx, ky, k.w, k.h);
       ctx.strokeStyle = borderColor;
       ctx.setLineDash([8, 6]);
       ctx.lineWidth = 2;
-      ctx.strokeRect(kx, ky, this.kiln.w, this.kiln.h);
+      ctx.strokeRect(kx, ky, k.w, k.h);
       ctx.setLineDash([]);
 
       // Fragile Core crystal
-      const cx = kx + this.kiln.w / 2;
-      const cy = ky + this.kiln.h / 2;
+      const cx = kx + k.w / 2;
+      const cy = ky + k.h / 2;
       ctx.fillStyle = isDanger ? '#ff4d2e' : '#ffb703';
       ctx.shadowColor = borderColor;
       ctx.shadowBlur = isDanger ? 22 : 12;
@@ -366,7 +367,7 @@ export class Level {
       ctx.font = 'bold 12px Segoe UI, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(
-        `KILN: ${Math.round(this.kiln.temp)}°C  |  CORE: ${Math.round(this.kiln.coreIntegrity)}%`,
+        `KILN: ${Math.round(k.temp)}°C  |  CORE: ${Math.round(k.coreIntegrity)}%`,
         cx,
         ky - 8
       );
