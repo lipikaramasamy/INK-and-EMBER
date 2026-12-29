@@ -39,7 +39,14 @@ export class Game {
   }
 
   bindUI() {
-    document.getElementById('btn-start').addEventListener('click', () => this.startNewRun());
+    document.getElementById('btn-start').addEventListener('click', () => this.startNewRun(0));
+    document.getElementById('btn-select-level').addEventListener('click', () => this.ui.showScreen('levels'));
+    document.getElementById('btn-howto').addEventListener('click', () => this.ui.showScreen('howto'));
+    document.getElementById('btn-levels-back').addEventListener('click', () => this.ui.showScreen('title'));
+    document.getElementById('btn-howto-back').addEventListener('click', () => this.ui.showScreen('title'));
+    document.getElementById('btn-level-1').addEventListener('click', () => this.startNewRun(0));
+    document.getElementById('btn-level-2').addEventListener('click', () => this.startNewRun(1));
+
     document.getElementById('btn-resume').addEventListener('click', () => this.setPaused(false));
     document.getElementById('btn-restart-level').addEventListener('click', () => {
       this.loadLevel(this.levelIndex, true);
@@ -51,7 +58,7 @@ export class Game {
       this.state = 'playing';
       this.ui.showScreen(null);
     });
-    document.getElementById('btn-play-again').addEventListener('click', () => this.startNewRun());
+    document.getElementById('btn-play-again').addEventListener('click', () => this.startNewRun(0));
     document.getElementById('btn-win-title').addEventListener('click', () => this.goToTitle());
     document.getElementById('btn-retry').addEventListener('click', () => {
       this.loadLevel(this.levelIndex, true);
@@ -66,18 +73,22 @@ export class Game {
     });
 
     const muteBtn = document.getElementById('btn-mute');
-    muteBtn.addEventListener('click', () => {
+    const menuSoundBtn = document.getElementById('btn-menu-sound');
+    const toggleSound = () => {
       const muted = this.audio.toggleMute();
       muteBtn.textContent = muted ? '🔇' : '🔊';
-    });
+      menuSoundBtn.textContent = muted ? 'Sound: OFF' : 'Sound: ON';
+    };
+    muteBtn.addEventListener('click', toggleSound);
+    menuSoundBtn.addEventListener('click', toggleSound);
   }
 
-  startNewRun() {
+  startNewRun(startIndex = 0) {
     this.audio.ensureContext();
     this.totalElapsed = 0;
     this.deaths = 0;
     this.totalShardsCollected = 0;
-    this.loadLevel(0, true);
+    this.loadLevel(startIndex, true);
     this.state = 'playing';
     this.ui.showScreen(null);
   }

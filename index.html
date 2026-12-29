@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ink &amp; Ember — 2D Platformer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Lora:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -25,18 +28,63 @@
     </div>
 
     <!-- Title Screen -->
-    <div id="screen-title" class="overlay">
-      <div class="panel">
-        <p class="eyebrow">2D PLATFORMER</p>
+    <div id="screen-title" class="overlay parchment-overlay">
+      <div class="panel parchment-panel">
+        <div class="ink-corner top-left"></div>
+        <div class="ink-corner top-right"></div>
+        <div class="ink-corner bottom-left"></div>
+        <div class="ink-corner bottom-right"></div>
+
+        <p class="eyebrow">A 2D PLATFORMER CHRONICLE</p>
         <h1 class="game-title">INK &amp; EMBER</h1>
-        <p class="subtitle">Master the ink-dash in the Tutorial, then outrun the rising ember tide in the High Pressure Final.</p>
-        <div class="controls-grid">
+        <div class="ink-divider"><span>✦</span></div>
+        <p class="subtitle">Master the ink-dash in the Inkwell, then outrun the rising ember tide in the High Pressure Final.</p>
+
+        <div class="menu-stack">
+          <button id="btn-start" class="primary-btn menu-btn">Play</button>
+          <button id="btn-select-level" class="secondary-btn menu-btn">Select Level</button>
+          <button id="btn-howto" class="secondary-btn menu-btn">How to Play</button>
+          <button id="btn-menu-sound" class="secondary-btn menu-btn">Sound: ON</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Select Screen -->
+    <div id="screen-levels" class="overlay parchment-overlay hidden">
+      <div class="panel parchment-panel">
+        <p class="eyebrow">CHOOSE YOUR CHAPTER</p>
+        <h2>SELECT LEVEL</h2>
+        <div class="ink-divider"><span>✦</span></div>
+        <div class="level-cards">
+          <button id="btn-level-1" class="level-card">
+            <span class="level-tag">CHAPTER I • TUTORIAL</span>
+            <strong>The Inkwell</strong>
+            <small>Learn movement, double jump, ink-dash, and checkpoints.</small>
+          </button>
+          <button id="btn-level-2" class="level-card ember-card">
+            <span class="level-tag">CHAPTER II • HIGH PRESSURE FINAL</span>
+            <strong>Rising Ember</strong>
+            <small>Outrun the rising ember tide across crumbling ledges.</small>
+          </button>
+        </div>
+        <button id="btn-levels-back" class="secondary-btn">Back to Menu</button>
+      </div>
+    </div>
+
+    <!-- How to Play Screen -->
+    <div id="screen-howto" class="overlay parchment-overlay hidden">
+      <div class="panel parchment-panel">
+        <p class="eyebrow">ADVENTURER'S GUIDE</p>
+        <h2>HOW TO PLAY</h2>
+        <div class="ink-divider"><span>✦</span></div>
+        <div class="controls-grid parchment-controls">
           <div><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd> Move</div>
           <div><kbd>Space</kbd> / <kbd>W</kbd> Jump &amp; Double Jump</div>
-          <div><kbd>Shift</kbd> / <kbd>K</kbd> Ink-Dash</div>
+          <div><kbd>Shift</kbd> / <kbd>K</kbd> / <kbd>X</kbd> Ink-Dash</div>
           <div><kbd>R</kbd> Quick Restart &nbsp;|&nbsp; <kbd>Esc</kbd> Pause</div>
         </div>
-        <button id="btn-start" class="primary-btn">Start Adventure</button>
+        <p class="subtitle">Light <strong>Ink Lanterns</strong> to save checkpoints, collect <strong>Ember Shards</strong>, and reach the summit portal before the embers consume you.</p>
+        <button id="btn-howto-back" class="primary-btn">Got It</button>
       </div>
     </div>
 

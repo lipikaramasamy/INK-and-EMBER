@@ -10,6 +10,8 @@ export class UIManager {
 
     this.screens = {
       title: document.getElementById('screen-title'),
+      levels: document.getElementById('screen-levels'),
+      howto: document.getElementById('screen-howto'),
       pause: document.getElementById('screen-pause'),
       transition: document.getElementById('screen-transition'),
       win: document.getElementById('screen-win'),
