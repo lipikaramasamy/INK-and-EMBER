@@ -226,14 +226,26 @@ export class Player {
       ctx.shadowBlur = 16;
     }
 
-    // Body silhouette
-    ctx.fillStyle = '#15121e';
+    // Body silhouette (unique ink-drop & nib-hooded spirit)
+    ctx.fillStyle = '#120f1a';
     ctx.strokeStyle = '#ff6b35';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.roundRect(-this.w / 2, -this.h, this.w, this.h, [8, 8, 5, 5]);
+    ctx.moveTo(0, -this.h - 6); // Pointed ink-nib crest
+    ctx.quadraticCurveTo(this.w * 0.55, -this.h + 4, this.w / 2, -6);
+    ctx.quadraticCurveTo(this.w / 2, 0, this.w / 2 - 5, 0);
+    ctx.lineTo(-this.w / 2 + 5, 0);
+    ctx.quadraticCurveTo(-this.w / 2, 0, -this.w / 2, -6);
+    ctx.quadraticCurveTo(-this.w * 0.55, -this.h + 4, 0, -this.h - 6);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
+
+    // Subtle ink sheen highlight
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.beginPath();
+    ctx.ellipse(-this.w * 0.18, -this.h * 0.58, 2.5, 7, -0.2, 0, Math.PI * 2);
+    ctx.fill();
 
     // Glowing ember eyes
     const eyeOffsetX = this.facing * 4;
